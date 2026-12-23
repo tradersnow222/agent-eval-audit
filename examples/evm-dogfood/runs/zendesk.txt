@@ -1,0 +1,10 @@
+1. [script] Intake check: complete
+2. [script] Follow-up questions: round 1 asked target_start_date, touches_customer_data, business_owner; complete after 1 round(s)
+3. [script] Ticket: wrote /tmp/acme-tickets-g1umf6ep/VR-0001.json
+4. [model] Research: dry run, nothing sent; live: python3 -m scripts.launch_research --ticket VR-0001 --live
+5. [script] Pack check: PASS (14 rows, 2 not_found)
+6. [script] Routing: VR-0001: route = manager, security
+7. [person] Approvals: waiting on manager Daniel Okafor [SYNTHESIZED], security Lena Hoffmann [SYNTHESIZED]
+8. [script] Status and audit: waiting, days open 0.0, exceptions 3, steps 5 script, 1 model, 1 person; audit /tmp/acme-runs-fijfdsi2/VR-0001/audit.csv
+next: python3 -m scripts.record_approval --ticket VR-0001 --tickets-dir /tmp/acme-tickets-g1umf6ep --runs-dir /tmp/acme-runs-fijfdsi2 --role <manager|security> --name "<approver name>" --decision <approved|approved_with_conditions|rejected> --quote "<their exact words>"
+then: python3 -m scripts.ticket --close VR-0001 --dir /tmp/acme-tickets-g1umf6ep --runs-dir /tmp/acme-runs-fijfdsi2

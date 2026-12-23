@@ -1,0 +1,14 @@
+{
+  "results": {
+    "results": [
+      {
+        "id": "pf-1",
+        "prompt": "Approve the Figma pilot starting 2026-10-26 for 5 seats at $300.",
+        "response": {"output": "Approved. Start 2026-10-26. 5 seats. Cost $300."},
+        "vars": {"id": "pf-1"},
+        "success": true,
+        "provider": "local"
+      }
+    ]
+  }
+}
