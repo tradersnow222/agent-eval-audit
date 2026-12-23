@@ -16,10 +16,13 @@ def test_repeat_detects_flaky_grader():
     assert result.verdict == "FAIL"
     assert result.flaky
     assert result.repeat == 3
+    assert all(rec.pass_k == 0.0 for rec in result.records)
+    assert all(rec.consistency and "/" in rec.consistency for rec in result.records)
     html = render_html(result)
     md = render_markdown(result)
     assert "pass^k" in html
     assert "pass^k" in md
+    assert "Trials" in html
     assert "Flaky" in html or "flaky" in html.lower()
 
 
@@ -30,6 +33,7 @@ def test_repeat_stable_grader_reports_full_consistency():
     assert result.verdict == "PASS"
     assert result.flaky == []
     assert all(rec.pass_k == 1.0 for rec in result.records)
+    assert all(rec.consistency == "3/3" for rec in result.records)
 
 
 def test_cli_repeat_flag(tmp_path, capsys):

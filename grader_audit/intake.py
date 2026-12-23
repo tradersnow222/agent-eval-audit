@@ -230,38 +230,24 @@ def _tool_calls_from_messages(messages: list[dict[str, Any]]) -> list[ToolCall]:
 def _from_mcp(records: list[Any]) -> list[Trace]:
     traces: list[Trace] = []
     pending: dict[str, dict[str, Any]] = {}
-    loose: list[dict[str, Any]] = []
     for index, item in enumerate(records):
         if not isinstance(item, dict):
             continue
-        if item.get("method") == "tools/call" or (
-            isinstance(item.get("params"), dict) and item.get("params", {}).get("name") and "result" not in item
-        ):
-            call_id = str(item.get("id") if item.get("id") is not None else f"mcp-{index + 1}")
+        if item.get("method") == "tools/call":
+            call_id = str(item.get("id") if item.get("id") is not None else f"mcp-call-{index + 1}")
             pending[call_id] = item
             continue
-        if "result" in item or "error" in item:
-            call_id = str(item.get("id") if item.get("id") is not None else "")
-            request = pending.pop(call_id, None)
-            traces.append(_mcp_pair(request, item, call_id or f"mcp-{index + 1}"))
+        if item.get("method"):
             continue
-        if item.get("name") and ("arguments" in item or "params" in item):
-            loose.append(item)
+        if "result" not in item and "error" not in item:
+            continue
+        call_id = str(item.get("id") if item.get("id") is not None else "")
+        if call_id not in pending:
+            continue
+        request = pending.pop(call_id)
+        traces.append(_mcp_pair(request, item, call_id))
     for call_id, request in pending.items():
         traces.append(_mcp_pair(request, None, call_id))
-    for index, item in enumerate(loose):
-        traces.append(_mcp_pair(item, {"result": item.get("result"), "error": item.get("error")}, str(item.get("id") or f"mcp-loose-{index + 1}")))
-    if not traces and records:
-        traces.append(
-            Trace(
-                id="mcp-1",
-                source_format="mcp",
-                messages=[],
-                tool_calls=[],
-                output=json.dumps(records[0], sort_keys=True),
-                raw=records,
-            )
-        )
     return traces
 
 

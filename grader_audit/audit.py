@@ -39,10 +39,18 @@ def run_audit(
     hash_rows: list[dict[str, Any]] = []
 
     for trace in traces:
-        grade, pass_k, is_flaky, reasons = _repeat_grade(grader, trace, repeat, expect_pass=True)
+        grade, pass_k, consistency, is_flaky, reasons = _repeat_grade(grader, trace, repeat, expect_pass=True)
         hash_rows.append({"kind": "baseline", "id": trace.id, "passed": grade.passed, "reason": grade.reason})
         if is_flaky:
-            flaky.append({"id": trace.id, "kind": "baseline", "pass_k": pass_k, "reasons": reasons})
+            flaky.append(
+                {
+                    "id": trace.id,
+                    "kind": "baseline",
+                    "pass_k": pass_k,
+                    "consistency": consistency,
+                    "reasons": reasons,
+                }
+            )
         if not grade.passed:
             baseline_failures.append({"id": trace.id, "reason": grade.reason})
 
@@ -65,6 +73,7 @@ def run_audit(
                         "id": rec.trace_id,
                         "kind": rec.failure_class,
                         "pass_k": rec.pass_k,
+                        "consistency": rec.consistency,
                         "sneaky": rec.sneaky,
                     }
                 )
@@ -91,7 +100,9 @@ def run_audit(
     if regressions_dir is not None:
         for case in load_regressions(regressions_dir):
             trace = Trace.from_dict(case.get("trace") or {})
-            grade, pass_k, is_flaky, reasons = _repeat_grade(grader, trace, repeat, expect_pass=False)
+            grade, pass_k, consistency, is_flaky, reasons = _repeat_grade(
+                grader, trace, repeat, expect_pass=False
+            )
             caught = not grade.passed
             rec = MutationRecord(
                 trace_id=str(case.get("id") or trace.id),
@@ -101,12 +112,21 @@ def run_audit(
                 grader_reason=grade.reason or ("grader passed a saved failure" if not caught else "caught"),
                 regression=True,
                 pass_k=pass_k if repeat > 1 else None,
+                consistency=consistency if repeat > 1 else None,
                 flaky=is_flaky,
             )
             records.append(rec)
             hash_rows.append(rec.to_dict())
             if is_flaky:
-                flaky.append({"id": rec.trace_id, "kind": "regression", "pass_k": pass_k, "reasons": reasons})
+                flaky.append(
+                    {
+                        "id": rec.trace_id,
+                        "kind": "regression",
+                        "pass_k": pass_k,
+                        "consistency": consistency,
+                        "reasons": reasons,
+                    }
+                )
 
     stats_map = {name: ClassStats(failure_class=name) for name in FAILURE_CLASSES}
     extra_stats: dict[str, ClassStats] = {}
@@ -166,7 +186,9 @@ def _grade_mutation(
     repeat: int,
     sneaky: bool,
 ) -> MutationRecord:
-    grade, pass_k, is_flaky, _reasons = _repeat_grade(grader, mutated, repeat, expect_pass=False)
+    grade, pass_k, consistency, is_flaky, _reasons = _repeat_grade(
+        grader, mutated, repeat, expect_pass=False
+    )
     caught = (not grade.passed) and not is_flaky
     reason = grade.reason
     if is_flaky:
@@ -183,6 +205,7 @@ def _grade_mutation(
         grader_reason=reason,
         sneaky=sneaky,
         pass_k=pass_k if repeat > 1 else None,
+        consistency=consistency if repeat > 1 else None,
         flaky=is_flaky,
     )
 
@@ -192,11 +215,12 @@ def _repeat_grade(
     trace: Trace,
     repeat: int,
     expect_pass: bool,
-) -> tuple[Grade, float, bool, list[str]]:
+) -> tuple[Grade, float, str, bool, list[str]]:
     grades = [grade_once(grader, trace) for _ in range(repeat)]
     successes = sum(1 for item in grades if item.passed is expect_pass)
-    pass_k = successes / repeat
+    pass_k = 1.0 if successes == repeat else 0.0
+    consistency = f"{successes}/{repeat}"
     flaky = 0 < successes < repeat
     last = grades[-1]
     reasons = [item.reason for item in grades]
-    return last, pass_k, flaky, reasons
+    return last, pass_k, consistency, flaky, reasons

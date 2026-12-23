@@ -50,16 +50,20 @@ def render_markdown(result: AuditResult) -> str:
         if result.flaky:
             lines.append("Flaky checks:")
             for row in result.flaky:
-                lines.append(f"- {row.get('id')} / {row.get('kind')}: pass^k {row.get('pass_k')}")
+                lines.append(
+                    f"- {row.get('id')} / {row.get('kind')}: pass^k {row.get('pass_k')} "
+                    f"({row.get('consistency')})"
+                )
         else:
             lines.append("No flaky checks.")
         lines.append("")
-        lines.append("| Trace | Class | Caught | pass^k | Flaky |")
-        lines.append("| --- | --- | --- | ---: | --- |")
+        lines.append("| Trace | Class | Caught | pass^k | Trials | Flaky |")
+        lines.append("| --- | --- | --- | ---: | --- | --- |")
         for rec in result.records:
             lines.append(
                 f"| {rec.trace_id} | {rec.failure_class} | {'yes' if rec.caught else 'no'} | "
-                f"{(rec.pass_k if rec.pass_k is not None else 1):.2f} | {'yes' if rec.flaky else 'no'} |"
+                f"{(rec.pass_k if rec.pass_k is not None else 1):.2f} | "
+                f"{rec.consistency or result.repeat} | {'yes' if rec.flaky else 'no'} |"
             )
         lines.append("")
     lines.extend(["## Open blockers", ""])
@@ -113,7 +117,8 @@ def render_html(result: AuditResult) -> str:
     if result.repeat > 1:
         flaky_items = "".join(
             f"<li>{escape(str(row.get('id')))} / {escape(str(row.get('kind')))}: "
-            f"pass^k {escape(str(row.get('pass_k')))}</li>"
+            f"pass^k {escape(str(row.get('pass_k')))} "
+            f"({escape(str(row.get('consistency') or ''))})</li>"
             for row in result.flaky
         ) or "<li>No flaky checks.</li>"
         rec_rows = "".join(
@@ -122,6 +127,7 @@ def render_html(result: AuditResult) -> str:
             f"<td>{escape(rec.failure_class)}</td>"
             f"<td>{'yes' if rec.caught else 'no'}</td>"
             f"<td class='num'>{(rec.pass_k if rec.pass_k is not None else 1):.2f}</td>"
+            f"<td>{escape(rec.consistency or str(result.repeat))}</td>"
             f"<td>{'yes' if rec.flaky else 'no'}</td>"
             "</tr>"
             for rec in result.records
@@ -131,7 +137,7 @@ def render_html(result: AuditResult) -> str:
     <p>Each check ran {result.repeat} times.</p>
     <ul>{flaky_items}</ul>
     <table>
-      <thead><tr><th>Trace</th><th>Class</th><th>Caught</th><th>pass^k</th><th>Flaky</th></tr></thead>
+      <thead><tr><th>Trace</th><th>Class</th><th>Caught</th><th>pass^k</th><th>Trials</th><th>Flaky</th></tr></thead>
       <tbody>{rec_rows}</tbody>
     </table>
 """

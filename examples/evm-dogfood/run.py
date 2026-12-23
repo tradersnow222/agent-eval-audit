@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import os
 import shutil
 import subprocess
@@ -14,9 +15,17 @@ RUNS = HERE / "runs"
 SAMPLES_VENDOR = HERE / "vendor" / "samples"
 
 
-def main() -> int:
-    evm_root = _ensure_evm()
-    _refresh_runs(evm_root)
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Run the offline EVM dogfood audit.")
+    parser.add_argument(
+        "--refresh",
+        action="store_true",
+        help="optionally clone or refresh enterprise-vendor-management; default is offline vendored samples",
+    )
+    args = parser.parse_args(argv)
+    if args.refresh:
+        evm_root = _ensure_evm()
+        _refresh_runs(evm_root)
     subprocess.check_call([sys.executable, str(HERE / "convert.py")], cwd=REPO)
     traces = Path("examples/evm-dogfood/traces/evm.jsonl")
     reports = HERE / "reports"
@@ -71,9 +80,6 @@ def _ensure_evm() -> Path | None:
     cached = HERE / ".evm"
     if cached.is_dir():
         return cached
-    sibling = Path("/tmp/enterprise-vendor-management")
-    if sibling.is_dir():
-        return sibling
     try:
         subprocess.check_call(
             [
@@ -95,13 +101,7 @@ def _refresh_runs(evm_root: Path | None) -> None:
     RUNS.mkdir(parents=True, exist_ok=True)
     if evm_root is None:
         return
-    mapping = {
-        "figma": "figma",
-        "zendesk": "zendesk",
-        "asana": "asana",
-        "otter": "otter",
-    }
-    for short in mapping:
+    for short in ("figma", "zendesk", "asana", "otter"):
         result = subprocess.run(
             [sys.executable, "-m", "scripts.run", short],
             cwd=evm_root,
@@ -111,7 +111,6 @@ def _refresh_runs(evm_root: Path | None) -> None:
         )
         if result.returncode == 0:
             (RUNS / f"{short}.txt").write_text(result.stdout, encoding="utf-8")
-    # Keep vendored samples in sync when the clone is present.
     src_samples = evm_root / "data" / "samples"
     if src_samples.is_dir():
         SAMPLES_VENDOR.mkdir(parents=True, exist_ok=True)

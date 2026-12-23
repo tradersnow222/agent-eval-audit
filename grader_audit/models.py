@@ -101,6 +101,7 @@ class MutationRecord:
     sneaky: bool = False
     regression: bool = False
     pass_k: float | None = None
+    consistency: str | None = None
     flaky: bool = False
 
     def to_dict(self) -> dict[str, Any]:

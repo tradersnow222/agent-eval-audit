@@ -180,11 +180,14 @@ def _print_result(result) -> None:
         if result.flaky:
             print("flaky checks:")
             for row in result.flaky:
-                print(f"  {row.get('id')} {row.get('kind')} pass^k {row.get('pass_k')}")
+                print(
+                    f"  {row.get('id')} {row.get('kind')} pass^k {row.get('pass_k')} "
+                    f"({row.get('consistency')})"
+                )
         else:
             print("flaky checks: none")
         for rec in result.records:
-            print(f"  pass^k {rec.trace_id} {rec.failure_class}: {rec.pass_k}")
+            print(f"  pass^k {rec.trace_id} {rec.failure_class}: {rec.pass_k} ({rec.consistency})")
     if result.baseline_failures:
         print("baseline failures:")
         for row in result.baseline_failures:

@@ -23,6 +23,18 @@ def test_load_mcp_jsonl():
     assert "intake complete" in traces[0].output
 
 
+def test_mcp_intake_keeps_only_tools_call_pairs():
+    traces = load_traces(FIXTURES / "mcp-handshake.jsonl", fmt="mcp")
+    assert len(traces) == 2
+    names = [trace.tool_calls[0].name for trace in traces]
+    assert names == ["intake_check", "record_approval"]
+    ids = [trace.id for trace in traces]
+    assert ids == ["mcp-3", "mcp-4"]
+    assert len(set(ids)) == 2
+    assert all(trace.tool_calls[0].name != "unknown_tool" for trace in traces)
+    assert all("initialize" not in (trace.output or "") for trace in traces)
+
+
 def test_load_promptfoo_json():
     traces = load_traces(FIXTURES / "promptfoo.json")
     assert len(traces) == 1

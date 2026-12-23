@@ -25,7 +25,8 @@ def load_grader(spec: str) -> tuple[GraderFn, str]:
     if spec.startswith("python:"):
         return _python_grader(spec[len("python:") :]), spec
     if spec.startswith("shell:"):
-        return _shell_grader(spec[len("shell:") :]), spec
+        command = _strip_outer_quotes(spec[len("shell:") :])
+        return _shell_grader(command), spec
     if spec.startswith("json:"):
         return _json_grader(spec[len("json:") :]), spec
     if spec.startswith("llm:"):
@@ -85,7 +86,18 @@ def _python_grader(target: str) -> GraderFn:
     return _grade
 
 
+def _strip_outer_quotes(command: str) -> str:
+    text = command.strip()
+    if len(text) >= 2 and text[0] == text[-1] and text[0] in {"'", '"'}:
+        return text[1:-1]
+    return text
+
+
 def _shell_grader(command: str) -> GraderFn:
+    command = _strip_outer_quotes(command)
+    if not command:
+        raise ValueError("shell grader command is empty")
+
     def _grade(trace: Trace) -> Grade:
         payload = json.dumps(trace.to_dict())
         rendered = command.replace("{trace_json}", payload).replace("{trace_id}", trace.id)
@@ -97,6 +109,12 @@ def _shell_grader(command: str) -> GraderFn:
             text=True,
             check=False,
         )
+        stderr = (result.stderr or "").strip()
+        if result.returncode == 127 or "command not found" in stderr.lower():
+            raise RuntimeError(
+                f"shell grader command not found or failed to start: {command!r} "
+                f"(exit {result.returncode}): {stderr or result.stdout}"
+            )
         passed = result.returncode == 0
         reason = (result.stdout or result.stderr or f"exit {result.returncode}").strip()
         return Grade(passed=passed, reason=reason[:500])

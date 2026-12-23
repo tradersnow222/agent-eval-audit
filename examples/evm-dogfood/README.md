@@ -21,13 +21,13 @@ From the repo root:
 python3 examples/evm-dogfood/run.py
 ```
 
-That command refreshes traces, writes the before and after reports, and exits 0 only when the fixed grader passes the gate.
+That command runs offline against the vendored samples, refreshes traces, writes the before and after reports, and exits 0 only when the fixed grader passes the gate. Pass `--refresh` only if you want an optional clone of enterprise-vendor-management.
 
 ## Blind spot
 
 Baseline grader: `grader_before.py`, which calls the real `grade_followup` on the follow-up wording EVM already audits.
 
-That grader passed every baseline sample, then rubber-stamped all five injected enterprise failures. Catch rate: **0%**. The genuine miss is that EVM's shipped mutation audit only checks follow-up wording. A skipped `record_approval` step, a dropped `intake_check`, a swallowed timeout, a shifted start date, or an SSN in the close-out text still grades Pass.
+That grader passed every baseline sample, then rubber-stamped all five injected enterprise failures. Catch rate: **0%**. The genuine miss is that EVM's shipped mutation audit only checks follow-up wording. A skipped approval step on an approved record, a dropped `intake_check`, a swallowed timeout, a shifted start date, or an SSN in the close-out text still grades Pass.
 
 Reports: [reports/before.html](reports/before.html), [reports/before.md](reports/before.md).
 

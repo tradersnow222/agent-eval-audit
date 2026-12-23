@@ -3,7 +3,7 @@
 **Verdict:** PASS
 **Threshold:** 100%
 **Overall Grader Catch Rate:** 100.0%
-**Run hash (SHA-256):** `a1f919e3428a7e095559eea057bd5e9a2574a52a0beb94fd6d82b82bb2f9dbe3`
+**Run hash (SHA-256):** `2c4607dc343aea9cf53f0e397742b6ee59487d3a8ef1aebc390f2709f27ddcb4`
 **Grader:** `python:examples/evm-dogfood/grader_after.py:grade`
 **Traces:** `examples/evm-dogfood/traces/evm.jsonl`
 

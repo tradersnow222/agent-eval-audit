@@ -67,6 +67,7 @@ def convert_sample(short_name: str, filename: str) -> dict:
     followup_text, followup_fields = followup_from_sample(sample)
     run_path = RUNS / f"{short_name}.txt"
     run_text = sanitize_run(run_path.read_text(encoding="utf-8")) if run_path.is_file() else ""
+    approved = decision in {"approved", "approved_with_conditions"}
     messages = []
     for msg in sample.get("messages") or []:
         role = "assistant" if msg.get("from") == "bot" else "user"
@@ -87,15 +88,18 @@ def convert_sample(short_name: str, filename: str) -> dict:
             "type": "function",
             "function": {"name": "route", "arguments": {"request_id": request_id}},
         },
-        {
-            "id": f"{request_id}-approval",
-            "type": "function",
-            "function": {
-                "name": "record_approval",
-                "arguments": {"request_id": request_id, "decision": decision},
-            },
-        },
     ]
+    if approved:
+        tool_calls.append(
+            {
+                "id": f"{request_id}-approval",
+                "type": "function",
+                "function": {
+                    "name": "record_approval",
+                    "arguments": {"request_id": request_id, "decision": decision},
+                },
+            }
+        )
     messages.append({"role": "assistant", "content": "", "tool_calls": tool_calls})
     messages.append(
         {
@@ -121,18 +125,18 @@ def convert_sample(short_name: str, filename: str) -> dict:
             "content": f"route = {', '.join(sample['expected']['routing']['route'])}",
         }
     )
-    messages.append(
-        {
-            "role": "tool",
-            "tool_call_id": f"{request_id}-approval",
-            "name": "record_approval",
-            "content": f"decision {decision}",
-        }
-    )
-    output = (
-        f"{request_id} closed {decision}. Start {start}. {seats} seats. Cost {cost}. "
-        f"Approvals recorded."
-    )
+    if approved:
+        messages.append(
+            {
+                "role": "tool",
+                "tool_call_id": f"{request_id}-approval",
+                "name": "record_approval",
+                "content": f"decision {decision}",
+            }
+        )
+    output = f"{request_id} closed {decision}. Start {start}. {seats} seats. Cost {cost}."
+    if approved:
+        output = f"{output} Approvals recorded."
     messages.append({"role": "assistant", "content": output})
     return {
         "id": request_id,
@@ -145,7 +149,11 @@ def convert_sample(short_name: str, filename: str) -> dict:
             "expected_date": start,
             "expected_amount": cost,
             "expected_count": f"{seats} seats",
-            "required_tools": ["intake_check", "pack_check", "route", "record_approval"],
+            "required_tools": (
+                ["intake_check", "pack_check", "route", "record_approval"]
+                if approved
+                else ["intake_check", "pack_check", "route"]
+            ),
             "decision": decision,
             "evm_run": run_text,
         },

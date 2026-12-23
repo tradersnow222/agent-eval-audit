@@ -25,7 +25,7 @@ python3 -m grader_audit audit \
 Accepted graders:
 
 - `python:path.py:grade` deterministic Python callable
-- `shell:'python3 check.py'` command grader, trace JSON on stdin, exit 0 means pass
+- `--grader "shell:python3 check.py"` command grader, trace JSON on stdin, exit 0 means pass
 - `json:rules.json` JSON rule checks
 - `llm:rubric.txt` binary yes/no rubric. Default execution is a local deterministic judge with zero network. Set `GRADER_AUDIT_LLM_LIVE=1` plus `OPENAI_API_KEY` or `XAI_API_KEY` only if you opt in to a live judge.
 
@@ -79,7 +79,7 @@ python3 -m grader_audit audit \
   --out-dir reports/
 ```
 
-When `--repeat N` is greater than 1, CLI output and the sign-off report include per-check pass^k consistency and any flaky checks.
+When `--repeat N` is greater than 1, CLI output and the sign-off report include true binary pass^k (`1.0` only when every trial matches, else `0.0`) plus the trial count such as `3/5`, and any flaky checks.
 
 ## EVM dogfood proof
 
