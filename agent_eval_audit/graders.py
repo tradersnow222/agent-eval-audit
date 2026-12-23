@@ -13,7 +13,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any, Callable
 
-from grader_audit.models import Grade, Trace
+from agent_eval_audit.models import Grade, Trace
 
 
 GraderFn = Callable[[Trace], Grade]
@@ -162,7 +162,7 @@ def _json_grader(path: str) -> GraderFn:
 
 def _llm_grader(path: str) -> GraderFn:
     rubric = Path(path).read_text(encoding="utf-8")
-    live = os.environ.get("GRADER_AUDIT_LLM_LIVE") == "1"
+    live = os.environ.get("AGENT_EVAL_AUDIT_LLM_LIVE") == "1"
 
     def _grade(trace: Trace) -> Grade:
         if live:

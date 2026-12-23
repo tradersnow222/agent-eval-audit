@@ -52,7 +52,7 @@ def _audit(traces: Path, grader: Path, html: Path, md: Path) -> int:
     cmd = [
         sys.executable,
         "-m",
-        "grader_audit",
+        "agent_eval_audit",
         "audit",
         "--traces",
         str(traces),

@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from grader_audit.audit import run_audit
-from grader_audit.graders import load_grader
-from grader_audit.intake import load_traces
+from agent_eval_audit.audit import run_audit
+from agent_eval_audit.graders import load_grader
+from agent_eval_audit.intake import load_traces
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACES = ROOT / "examples" / "evm-dogfood" / "traces" / "evm.jsonl"

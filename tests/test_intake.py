@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from grader_audit.intake import detect_format, load_traces
+from agent_eval_audit.intake import detect_format, load_traces
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

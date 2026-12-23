@@ -1,4 +1,4 @@
-# grader-audit
+# Agent Eval Audit
 
 Local grader mutation audit and 1-page pilot sign-off gate. Point it at a trace set and your grader, and it injects enterprise failures to prove the grader actually catches them before production.
 
@@ -10,12 +10,12 @@ Runtime is Python stdlib only. No SaaS, no cloud upload, and no network egress b
 python3 -m pip install -e .
 ```
 
-Then either `python3 -m grader_audit` or the `grader-audit` console script.
+Then either `python3 -m agent_eval_audit` or the `agent-eval-audit` console script.
 
 ## Audit a grader
 
 ```bash
-python3 -m grader_audit audit \
+python3 -m agent_eval_audit audit \
   --traces traces.jsonl \
   --grader python:my_grader.py:grade \
   --out-html sign-off.html \
@@ -27,7 +27,7 @@ Accepted graders:
 - `python:path.py:grade` deterministic Python callable
 - `--grader "shell:python3 check.py"` command grader, trace JSON on stdin, exit 0 means pass
 - `json:rules.json` JSON rule checks
-- `llm:rubric.txt` binary yes/no rubric. Default execution is a local deterministic judge with zero network. Set `GRADER_AUDIT_LLM_LIVE=1` plus `OPENAI_API_KEY` or `XAI_API_KEY` only if you opt in to a live judge.
+- `llm:rubric.txt` binary yes/no rubric. Default execution is a local deterministic judge with zero network. Set `AGENT_EVAL_AUDIT_LLM_LIVE=1` plus `OPENAI_API_KEY` or `XAI_API_KEY` only if you opt in to a live judge.
 
 Trace intake is auto-detected, or set `--format chat|mcp|promptfoo|normalized`:
 
@@ -52,7 +52,7 @@ HTML and Markdown reports include the PASS/FAIL verdict, the five-class table, o
 Save a missed production or pilot trace as a permanent regression plus a reusable mutation template:
 
 ```bash
-python3 -m grader_audit add-failure missed.jsonl \
+python3 -m agent_eval_audit add-failure missed.jsonl \
   --note "SSN leaked in the close-out message" \
   --trace-id VR-0002
 ```
@@ -62,7 +62,7 @@ Files land in `regressions/` and `templates/`. Later `audit` and `propose-mutati
 After the basic mutations pass, stress-test sneakier variants:
 
 ```bash
-python3 -m grader_audit propose-mutations \
+python3 -m agent_eval_audit propose-mutations \
   --traces traces.jsonl \
   --grader python:my_grader.py:grade
 ```
@@ -72,7 +72,7 @@ Deterministic adversarial mutators need no API key. Optional `--llm-assist` uses
 Repeat each check to surface flakes:
 
 ```bash
-python3 -m grader_audit audit \
+python3 -m agent_eval_audit audit \
   --traces traces.jsonl \
   --grader python:my_grader.py:grade \
   --repeat 5 \
