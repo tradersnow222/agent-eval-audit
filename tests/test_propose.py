@@ -1,9 +1,9 @@
 from pathlib import Path
 
-from grader_audit.cli import main
-from grader_audit.graders import load_grader
-from grader_audit.intake import load_traces
-from grader_audit.propose import propose_mutations, run_llm_variants
+from agent_eval_audit.cli import main
+from agent_eval_audit.graders import load_grader
+from agent_eval_audit.intake import load_traces
+from agent_eval_audit.propose import propose_mutations, run_llm_variants
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

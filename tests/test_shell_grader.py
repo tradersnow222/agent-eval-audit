@@ -2,9 +2,9 @@ from pathlib import Path
 
 import pytest
 
-from grader_audit.audit import run_audit
-from grader_audit.graders import load_grader
-from grader_audit.intake import load_traces
+from agent_eval_audit.audit import run_audit
+from agent_eval_audit.graders import load_grader
+from agent_eval_audit.intake import load_traces
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -23,7 +23,7 @@ def test_quoted_shell_specs_strip_outer_quotes_and_run():
 
 def test_missing_shell_command_raises_instead_of_counting_as_caught():
     traces = load_traces(FIXTURES / "chat.jsonl")
-    grader, spec = load_grader("shell:'grader-audit-missing-command-xyz'")
+    grader, spec = load_grader("shell:'agent-eval-audit-missing-command-xyz'")
     with pytest.raises(RuntimeError, match="command not found|failed to start"):
         grader(traces[0])
     with pytest.raises(RuntimeError, match="command not found|failed to start"):

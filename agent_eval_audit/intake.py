@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from grader_audit.models import ToolCall, Trace
+from agent_eval_audit.models import ToolCall, Trace
 
 
 FORMATS = ("chat", "mcp", "promptfoo", "normalized")

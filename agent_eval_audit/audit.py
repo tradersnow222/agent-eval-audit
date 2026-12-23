@@ -5,9 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from grader_audit.graders import GraderFn, grade_once
-from grader_audit.hashutil import run_hash
-from grader_audit.models import (
+from agent_eval_audit.graders import GraderFn, grade_once
+from agent_eval_audit.hashutil import run_hash
+from agent_eval_audit.models import (
     FAILURE_CLASSES,
     AuditResult,
     ClassStats,
@@ -15,8 +15,8 @@ from grader_audit.models import (
     MutationRecord,
     Trace,
 )
-from grader_audit.mutations import apply_mutation, apply_template
-from grader_audit.store import load_regressions, load_templates
+from agent_eval_audit.mutations import apply_mutation, apply_template
+from agent_eval_audit.store import load_regressions, load_templates
 
 
 def run_audit(

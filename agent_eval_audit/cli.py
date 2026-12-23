@@ -1,4 +1,4 @@
-"""Command line interface for grader-audit."""
+"""Command line interface for agent-eval-audit."""
 
 from __future__ import annotations
 
@@ -6,17 +6,17 @@ import argparse
 import sys
 from pathlib import Path
 
-from grader_audit.audit import run_audit
-from grader_audit.graders import load_grader
-from grader_audit.intake import load_traces
-from grader_audit.propose import propose_mutations
-from grader_audit.report import write_reports
-from grader_audit.store import DEFAULT_REGRESSIONS, DEFAULT_TEMPLATES, save_failure
+from agent_eval_audit.audit import run_audit
+from agent_eval_audit.graders import load_grader
+from agent_eval_audit.intake import load_traces
+from agent_eval_audit.propose import propose_mutations
+from agent_eval_audit.report import write_reports
+from agent_eval_audit.store import DEFAULT_REGRESSIONS, DEFAULT_TEMPLATES, save_failure
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        prog="grader-audit",
+        prog="agent-eval-audit",
         description="Local grader mutation audit and 1-page pilot sign-off gate.",
     )
     sub = parser.add_subparsers(dest="command", required=True)

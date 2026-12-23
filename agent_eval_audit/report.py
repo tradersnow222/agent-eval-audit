@@ -5,7 +5,7 @@ from __future__ import annotations
 from html import escape
 from pathlib import Path
 
-from grader_audit.models import AuditResult
+from agent_eval_audit.models import AuditResult
 
 
 def write_reports(result: AuditResult, html_path: Path | None, md_path: Path | None) -> None:
@@ -19,7 +19,7 @@ def write_reports(result: AuditResult, html_path: Path | None, md_path: Path | N
 
 def render_markdown(result: AuditResult) -> str:
     lines = [
-        "# Grader Mutation Audit: Pilot Sign-Off",
+        "# Agent Eval Audit: Pilot Sign-Off",
         "",
         f"**Verdict:** {result.verdict}",
         f"**Threshold:** {result.threshold:.0%}",
@@ -145,7 +145,7 @@ def render_html(result: AuditResult) -> str:
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Grader Mutation Audit: Pilot Sign-Off</title>
+  <title>Agent Eval Audit: Pilot Sign-Off</title>
   <style>
     @page {{ size: letter; margin: 0.55in; }}
     * {{ box-sizing: border-box; }}
@@ -234,7 +234,7 @@ def render_html(result: AuditResult) -> str:
 </head>
 <body>
   <p class="kicker">Local pilot sign-off gate</p>
-  <h1>Grader Mutation Audit</h1>
+  <h1>Agent Eval Audit</h1>
   <div class="verdict {verdict_class}">{escape(result.verdict)}</div>
   <div class="meta">
     <div>Threshold: {result.threshold:.0%}</div>

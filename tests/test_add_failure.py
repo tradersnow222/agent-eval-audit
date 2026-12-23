@@ -1,9 +1,9 @@
 import json
 from pathlib import Path
 
-from grader_audit.cli import main
-from grader_audit.intake import load_traces
-from grader_audit.mutations import apply_mutation
+from agent_eval_audit.cli import main
+from agent_eval_audit.intake import load_traces
+from agent_eval_audit.mutations import apply_mutation
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

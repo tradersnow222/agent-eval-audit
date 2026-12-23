@@ -7,7 +7,7 @@ import json
 import re
 from typing import Any, Callable
 
-from grader_audit.models import FAILURE_CLASSES, ToolCall, Trace
+from agent_eval_audit.models import FAILURE_CLASSES, ToolCall, Trace
 
 
 DATE_RE = re.compile(r"\b(\d{4}-\d{2}-\d{2})\b")

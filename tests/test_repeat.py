@@ -1,10 +1,10 @@
 from pathlib import Path
 
-from grader_audit.audit import run_audit
-from grader_audit.cli import main
-from grader_audit.graders import load_grader
-from grader_audit.intake import load_traces
-from grader_audit.report import render_html, render_markdown
+from agent_eval_audit.audit import run_audit
+from agent_eval_audit.cli import main
+from agent_eval_audit.graders import load_grader
+from agent_eval_audit.intake import load_traces
+from agent_eval_audit.report import render_html, render_markdown
 
 FIXTURES = Path(__file__).parent / "fixtures"
 

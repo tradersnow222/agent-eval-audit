@@ -21,10 +21,10 @@ jobs:
         run: python -m pytest -q
       - name: CLI smoke
         run: |
-          python -m grader_audit --help
-          python -m grader_audit audit \
+          python -m agent_eval_audit --help
+          python -m agent_eval_audit audit \
             --traces tests/fixtures/chat.jsonl \
             --grader python:tests/fixtures/strict_grader.py:grade \
             --no-regressions \
-            --out-dir /tmp/grader-audit-smoke
+            --out-dir /tmp/agent-eval-audit-smoke
           python examples/evm-dogfood/run.py

@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from grader_audit.cli import main
+from agent_eval_audit.cli import main
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -27,7 +27,7 @@ def test_cli_audit_pass(tmp_path):
     assert html.is_file()
     assert md.is_file()
     text = html.read_text(encoding="utf-8")
-    assert "Pilot Sign-Off" in text or "Grader Mutation Audit" in text
+    assert "Pilot Sign-Off" in text or "Agent Eval Audit" in text
     assert "<script" not in text.lower()
 
 

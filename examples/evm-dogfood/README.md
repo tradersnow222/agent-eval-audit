@@ -1,6 +1,6 @@
 # EVM dogfood
 
-This folder audits the real Enterprise Vendor Management grader, not a rewrite of it.
+This folder runs Agent Eval Audit against the real Enterprise Vendor Management grader, not a rewrite of it.
 
 Sources inspected from `tradersnow222/enterprise-vendor-management`:
 

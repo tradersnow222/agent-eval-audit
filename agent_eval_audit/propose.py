@@ -6,10 +6,10 @@ import json
 import os
 from typing import Any, Callable
 
-from grader_audit.audit import run_audit
-from grader_audit.graders import GraderFn, call_user_llm
-from grader_audit.models import FAILURE_CLASSES, AuditResult, Trace
-from grader_audit.mutations import apply_mutation
+from agent_eval_audit.audit import run_audit
+from agent_eval_audit.graders import GraderFn, call_user_llm
+from agent_eval_audit.models import FAILURE_CLASSES, AuditResult, Trace
+from agent_eval_audit.mutations import apply_mutation
 
 
 LlmMutator = Callable[[Trace, str], str | None]

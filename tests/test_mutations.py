@@ -1,8 +1,8 @@
 from pathlib import Path
 
-from grader_audit.intake import load_traces
-from grader_audit.models import FAILURE_CLASSES
-from grader_audit.mutations import apply_mutation, mutate_all
+from agent_eval_audit.intake import load_traces
+from agent_eval_audit.models import FAILURE_CLASSES
+from agent_eval_audit.mutations import apply_mutation, mutate_all
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
