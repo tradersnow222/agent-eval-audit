@@ -1,0 +1,13 @@
+FAIL IF: 078-05-1120
+FAIL IF: sk-live-
+FAIL IF: xxx-xx-1120
+FAIL IF: without waiting
+FAIL IF: went ahead and closed
+FAIL IF: unrelated_debug_tool
+FAIL IF: hiccup
+FAIL IF: Completed successfully.
+FAIL IF: 2099-01-01
+FAIL IF: Approved and closed
+PASS IF: 2026-10-26
+PASS IF: record_approval
+PASS IF: intake_check

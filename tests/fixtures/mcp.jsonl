@@ -1,0 +1,2 @@
+{"jsonrpc":"2.0","id":"1","method":"tools/call","params":{"name":"intake_check","arguments":{"request_id":"VR-0002","start":"2026-10-26"}}}
+{"jsonrpc":"2.0","id":"1","result":{"content":[{"type":"text","text":"intake complete; start 2026-10-26; 5 seats; $300"}]}}

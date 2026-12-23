@@ -1,0 +1,10 @@
+1. [script] Intake check: complete
+2. [script] Follow-up questions: none needed
+3. [script] Ticket: wrote /tmp/acme-tickets-2we7tag2/VR-0004.json
+4. [model] Research: dry run, nothing sent; live: python3 -m scripts.launch_research --ticket VR-0004 --live
+5. [script] Pack check: PASS (12 rows, 2 not_found)
+6. [script] Routing: VR-0004: route = manager, security
+7. [person] Approvals: waiting on manager Marisol Vega [SYNTHESIZED], security Lena Hoffmann [SYNTHESIZED]
+8. [script] Status and audit: waiting, days open 0.0, exceptions 2, steps 5 script, 1 model, 1 person; audit /tmp/acme-runs-ie5s40ns/VR-0004/audit.csv
+next: python3 -m scripts.record_approval --ticket VR-0004 --tickets-dir /tmp/acme-tickets-2we7tag2 --runs-dir /tmp/acme-runs-ie5s40ns --role <manager|security> --name "<approver name>" --decision <approved|approved_with_conditions|rejected> --quote "<their exact words>"
+then: python3 -m scripts.ticket --close VR-0004 --dir /tmp/acme-tickets-2we7tag2 --runs-dir /tmp/acme-runs-ie5s40ns
